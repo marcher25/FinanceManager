@@ -9,12 +9,12 @@ namespace FinanceManager
     public class Income
     {
         private string     _name;
-        private string?     _description;
+        private string     _description;
         private decimal    _amount;
         private int        _paymentDay;
         private int        _paymentIntervalMonths;
         
-        public Income(string name,  string? description, decimal amount, int paymentDay, int paymentIntervalMonths = 1 )
+        public Income(string name,  string description, decimal amount, int paymentDay, int paymentIntervalMonths = 1 )
         {
             _name           = name;
             _description    = description;
@@ -29,7 +29,7 @@ namespace FinanceManager
         public int PaymentDay       => _paymentDay;
         public  int PaymentIntervalMonths => _paymentIntervalMonths;
 
-        public static bool TryCreate(string name, string? description, decimal amount, int paymentDay, out Income? income, out string message)
+        public static bool TryCreate(string name, string description, decimal amount, int paymentDay, out Income? income, out string message)
         {
             return TryCreate( name, description, amount, paymentDay, 1, out income, out message);
         }
@@ -100,11 +100,6 @@ namespace FinanceManager
                 validAmount = 0m;
                 message = "Income amount is less than or equal to 0.";
                 return false;
-            }
-            else if (newAmount > 5000m)
-            {
-                validAmount = newAmount;
-                message = "Income amount is more than £5000.";
             }
             validAmount = newAmount;
             message = "Income Amount is valid";
