@@ -6,61 +6,65 @@ using System.Threading.Tasks;
 
 namespace FinanceManager
 {
-    public class Bill
+    public class RecurringPayment
     {
         private string     _name;
         private string     _description;
         private decimal    _amount;
-        private string     _vendor;
+        private string     _partyName;
         private int        _paymentDay;
         private int        _paymentIntervalMonths;
 
-        private Bill( string name, string description, decimal amount, string vendor, int paymentDay, int paymentIntervalMonths = 1 )
+        private PaymentDirection _direction;
+        private RecurringPayment( string name, string description, decimal amount, string partyName, int paymentDay, PaymentDirection direction, int paymentIntervalMonths = 1 )
         {
             _name = name;
             _description = description;
             _amount = amount;
-            _vendor = vendor;
+            _partyName = partyName;
             _paymentDay = paymentDay;
             _paymentIntervalMonths = paymentIntervalMonths;
+            _direction = direction;
         }
 
-        public string Name => _name;
-        public string Description => _description;
-        public decimal Amount => _amount;
-        public string Vendor => _vendor;
-        public int PaymentDay => _paymentDay;
+        public string Name          => _name;
+        public string Description   => _description;
+        public decimal Amount       => _amount;
+        public string PartyName     => _partyName;
+        public int PaymentDay       => _paymentDay;
         public int PaymentIntervalMonths => _paymentIntervalMonths;
+        public PaymentDirection Direction => _direction;
 
-        public static bool TryCreate( string name, string description, decimal amount, string vendor, int paymentDay, out Bill? bill, out string message )
+        public static bool TryCreate( string name, string description, decimal amount, string partyName, int paymentDay, PaymentDirection direction, out RecurringPayment? RecurringPayment, out string message )
         {
-            return TryCreate( name, description, amount, vendor, paymentDay, 1, out bill, out message );
+            return TryCreate( name, description, amount, partyName, paymentDay, direction, 1, out RecurringPayment, out message );
         }
 
         public static bool TryCreate(
             string name,
             string description,
             decimal amount,
-            string vendor,
+            string partyName,
             int paymentDay,
+            PaymentDirection direction,
             int paymentIntervalMonths,
-            out Bill? bill,
+            out RecurringPayment? RecurringPayment,
             out string message )
         {
-            bill = null;
+            RecurringPayment = null;
             if (
                   !TryValidateName( name, out string validName, out message )
                 || !TryValidateAmount( amount, out decimal validAmount, out message )
-                || !TryValidateVendor( vendor, out string validVendor, out message )
+                || !TryValidatePartyName( partyName, out string validPartyName, out message )
                 || !TryValidatePaymentDay( paymentDay, out int validPaymentDay, out message )
                 || !TryValidateIntervalMonths( paymentIntervalMonths, out int validPaymentIntervalMonths, out message ) )
                 return false;
 
-            Bill newBill = new Bill(validName, description?.Trim() ?? "", validAmount, validVendor, validPaymentDay, validPaymentIntervalMonths);
+            RecurringPayment newRecurringPayment = new( validName, description?.Trim() ?? "", validAmount, validPartyName, validPaymentDay, direction, validPaymentIntervalMonths);
 
-            bill = newBill;
+            RecurringPayment = newRecurringPayment;
 
-            message = "All values are valid. Bill created.";
+            message = "All values are valid. RecurringPayment created.";
 
             return true;
 
@@ -72,7 +76,7 @@ namespace FinanceManager
                 return false;
 
             _name = validName;
-            message = "Succesfully changed bill name.";
+            message = "Successfully changed RecurringPayment name.";
             return true;
         }
         private static bool TryValidateName( string newName, out string validName, out string message )
@@ -80,35 +84,35 @@ namespace FinanceManager
             if ( string.IsNullOrWhiteSpace( newName ) )
             {
                 validName = string.Empty;
-                message = "Bill name cannot be empty.";
+                message = "RecurringPayment name cannot be empty.";
                 return false;
             }
 
             validName = newName.Trim( );
-            message = "Bill name is valid";
+            message = "RecurringPayment name is valid";
             return true;
         }
 
-        public bool TryChangeVendor( string newVendor, out string message )
+        public bool TryChangePartyName( string newPartyName, out string message )
         {
-            if ( !TryValidateVendor( newVendor, out string validVendor, out message ) )
+            if ( !TryValidatePartyName( newPartyName, out string validPartyName, out message ) )
                 return false;
 
-            _vendor = validVendor;
-            message = "Successfully changed vendor name.";
+            _partyName = validPartyName;
+            message = "Successfully changed PartyName name.";
             return true;
         }
-        private static bool TryValidateVendor( string newVendor, out string validVendor, out string message )
+        private static bool TryValidatePartyName( string newPartyName, out string validPartyName, out string message )
         {
-            if ( string.IsNullOrWhiteSpace( newVendor ) )
+            if ( string.IsNullOrWhiteSpace( newPartyName ) )
             {
-                validVendor = string.Empty;
-                message = "Vendor name cannot be empty.";
+                validPartyName = string.Empty;
+                message = "PartyName name cannot be empty.";
                 return false;
             }
 
-            validVendor = newVendor.Trim( );
-            message = "Vendor name is valid";
+            validPartyName = newPartyName.Trim( );
+            message = "PartyName name is valid";
             return true;
         }
         public bool TryChangeAmount( decimal newAmount, out string message )
@@ -126,11 +130,11 @@ namespace FinanceManager
             if ( newAmount <= 0m )
             {
                 validAmount = 0m;
-                message = "Bill amount is less than or equal to 0.";
+                message = "RecurringPayment amount is less than or equal to 0.";
                 return false;
             }
             validAmount = newAmount;
-            message = "Bill Amount is valid";
+            message = "RecurringPayment Amount is valid";
             return true;
         }
 
@@ -139,9 +143,9 @@ namespace FinanceManager
             _description = newDescription?.Trim( ) ?? "";
 
             if ( string.IsNullOrWhiteSpace( _description ) )
-                message = "Bill description has been removed,";
+                message = "RecurringPayment description has been removed,";
             else
-                message = "Successfully changed Bill description.";
+                message = "Successfully changed RecurringPayment description.";
 
             return true;
         }

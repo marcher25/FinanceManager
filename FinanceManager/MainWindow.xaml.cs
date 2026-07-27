@@ -21,7 +21,9 @@ namespace FinanceManager
         {
             InitializeComponent();
 
-            if (Income.TryCreate("Salary", "Monthly salary", 7500m, 31, 1, out Income? income, out string message))
+            PaymentDirection direction = PaymentDirection.Incoming;
+
+            if (RecurringPayment.TryCreate("Salary", "Monthly salary", 7500m, "Teledyne", 31, direction, 1, out RecurringPayment recPayment, out string message))
             {
                 MessageBox.Show(message);
             }
