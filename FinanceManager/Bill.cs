@@ -95,7 +95,7 @@ namespace FinanceManager
                 return false;
 
             _vendor = validVendor;
-            message = "Succesfully changed bill name.";
+            message = "Successfully changed vendor name.";
             return true;
         }
         private static bool TryValidateVendor( string newVendor, out string validVendor, out string message )
