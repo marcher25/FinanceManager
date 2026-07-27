@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
+﻿
 namespace FinanceManager
 {
     public class RecurringPayment
@@ -34,10 +29,11 @@ namespace FinanceManager
         public int PaymentDay       => _paymentDay;
         public int PaymentIntervalMonths => _paymentIntervalMonths;
         public PaymentDirection Direction => _direction;
+        public decimal AmountPerMonth =>  _amount / _paymentIntervalMonths;
 
-        public static bool TryCreate( string name, string description, decimal amount, string partyName, int paymentDay, PaymentDirection direction, out RecurringPayment? RecurringPayment, out string message )
+        public static bool TryCreate( string name, string description, decimal amount, string partyName, int paymentDay, PaymentDirection direction, out RecurringPayment? recurringPayment, out string message )
         {
-            return TryCreate( name, description, amount, partyName, paymentDay, direction, 1, out RecurringPayment, out message );
+            return TryCreate( name, description, amount, partyName, paymentDay, direction, 1, out recurringPayment, out message );
         }
 
         public static bool TryCreate(
@@ -92,7 +88,6 @@ namespace FinanceManager
             message = "RecurringPayment name is valid";
             return true;
         }
-
         public bool TryChangePartyName( string newPartyName, out string message )
         {
             if ( !TryValidatePartyName( newPartyName, out string validPartyName, out message ) )
