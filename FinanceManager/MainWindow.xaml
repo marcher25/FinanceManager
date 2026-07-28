@@ -5,8 +5,64 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:FinanceManager"
         mc:Ignorable="d"
-        Title="Personal Finance Manager" Height="450" Width="800" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
+        Title="Personal Finance Manager" Height="450" Width="600" ResizeMode="NoResize" WindowStartupLocation="CenterScreen">
     <Grid>
+        <StackPanel Orientation="Vertical">
+            <StackPanel Orientation="Horizontal" Margin="5" Width="800">
+                <TextBlock
+                    x:Name="txtBudgetLabel"
+                    Text="Budget Left To Assign: "
+                    Width="190"
+                    Height="25"
+                    />
+                <TextBlock
+                    x:Name="txtBIncomingLabel"
+                    Width="190"
+                    Text="Total Incoming: "
+                    Height="25"
+                    />
+                <TextBlock
+                    x:Name="txtOutgoingLabel"
+                    Width="190"
+                    Text="Total Outgoing: "
+                    Height="25"
+                    />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="5" Width="800">
+                <TextBlock
+                    x:Name="txtBudgetLeftAmount"
+                    Text="Placeholder"
+                    Width="190"
+                    Height="25"
+                    />
+                <TextBlock
+                    x:Name="txtIncomingAmount"
+                    Width="190"
+                    Text="Placeholder"
+                    Height="25"
+                    />
+                <TextBlock
+                    x:Name="txtOutgoingAmount"
+                    Width="190"
+                    Text="Placeholder"
+                    Height="25"
+                    />
+            </StackPanel>
+            <StackPanel>
+                <DataGrid
+                    x:Name="dgvRecurringPayments"
+                    Margin="5"
+                />                
+            </StackPanel>
+            <StackPanel>
+                <Button
+                    x:Name="AddPayment"
+                    Content="Add Payment"
+                    Margin="5"
+                    Click="AddPayment_Click"
+                    />
 
+            </StackPanel>
+        </StackPanel>
     </Grid>
 </Window>

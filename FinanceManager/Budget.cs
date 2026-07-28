@@ -20,7 +20,7 @@ namespace FinanceManager
 
         public decimal MonthlyRemaining =>  MonthlyIncomingTotal - MonthlyOutgoingTotal;
 
-        public IReadOnlyCollection<RecurringPayment> Payments => _recurringPayments.AsReadOnly( );
+        public IReadOnlyCollection<RecurringPayment> RecurringPayments => _recurringPayments.AsReadOnly( );
 
         public bool TryAddPayment( RecurringPayment? recurringPayment, out string message)
         {

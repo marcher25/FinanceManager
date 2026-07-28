@@ -1,36 +1,90 @@
-﻿using System.Diagnostics;
-using System.Text;
+﻿using System.Globalization;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace FinanceManager
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        public MainWindow()
+        // This is the single Budget used throughout this window.
+        private readonly Budget _globalBudget = new();
+
+        public MainWindow( )
         {
-            InitializeComponent();
+            InitializeComponent( );
 
-            PaymentDirection direction = PaymentDirection.Incoming;
+            // Display the initial £0.00 values.
+            RefreshBudgetDisplay( );
+        }
 
-            if (RecurringPayment.TryCreate("Salary", "Monthly salary", 7500m, "Teledyne", 31, direction, 1, out RecurringPayment recPayment, out string message))
+        private void AddPayment_Click(
+            object sender,
+            RoutedEventArgs e )
+        {
+            AddPaymentWindow addPaymentWindow = new()
             {
-                MessageBox.Show(message);
-            }
-            else
+                Owner = this
+            };
+
+            bool? result = addPaymentWindow.ShowDialog();
+
+            // Stop if the user cancelled or closed the window.
+            if ( result != true )
+                return;
+
+            // A successful save should produce a payment,
+            // but we still protect against null.
+            if ( addPaymentWindow.CreatedPayment is null )
+                return;
+
+            bool added = _globalBudget.TryAddPayment(
+                addPaymentWindow.CreatedPayment,
+                out string message);
+
+            if ( !added )
             {
-                MessageBox.Show(message);
+                MessageBox.Show(
+                    message,
+                    "Unable to add payment",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning );
+
+                return;
             }
+
+            // This must happen after the payment is added.
+            RefreshBudgetDisplay( );
+
+            MessageBox.Show(
+                message,
+                "Payment added",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information );
+        }
+
+        private void RefreshBudgetDisplay( )
+        {
+            CultureInfo ukCulture =
+                CultureInfo.GetCultureInfo("en-GB");
+
+            txtBudgetLeftAmount.Text =
+                _globalBudget.MonthlyRemaining.ToString(
+                    "C2",
+                    ukCulture );
+
+            txtIncomingAmount.Text =
+                _globalBudget.MonthlyIncomingTotal.ToString(
+                    "C2",
+                    ukCulture );
+
+            txtOutgoingAmount.Text =
+                _globalBudget.MonthlyOutgoingTotal.ToString(
+                    "C2",
+                    ukCulture );
+
+            // Force the DataGrid to reload the collection.
+            dgvRecurringPayments.ItemsSource = null;
+            dgvRecurringPayments.ItemsSource =
+                _globalBudget.RecurringPayments;
         }
     }
 }
